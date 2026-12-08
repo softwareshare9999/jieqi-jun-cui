@@ -59,7 +59,8 @@ jobs:
             echo "Android sdkmanager was not found."
             exit 1
           fi
-          yes | "$sdkmanager" --install "ndk;27.2.12479018"
+          set +o pipefail
+          yes 2>/dev/null | "$sdkmanager" --install "ndk;27.2.12479018"
 
       - if: matrix.platform == 'android-aarch64'
         name: Configure Android linker
