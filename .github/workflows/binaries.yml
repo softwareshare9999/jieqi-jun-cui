@@ -50,12 +50,21 @@ jobs:
       - if: matrix.platform == 'android-aarch64'
         name: Install Android NDK
         shell: bash
-        run: yes | sdkmanager --install "ndk;27.2.12479018"
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$sdkmanager" ]; then
+            echo "Android sdkmanager was not found."
+            exit 1
+          fi
+          yes | "$sdkmanager" --install "ndk;27.2.12479018"
 
       - if: matrix.platform == 'android-aarch64'
         name: Configure Android linker
         shell: bash
-        run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+        run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=/usr/local/lib/android/sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
 
       - name: Build engine binaries
         run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero
