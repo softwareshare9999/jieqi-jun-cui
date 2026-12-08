@@ -68,6 +68,8 @@ jobs:
         run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=/usr/local/lib/android/sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
 
       - name: Build engine binaries
+        env:
+          RUSTFLAGS: -C target-cpu=generic
         run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero
 
       - name: Collect binaries
