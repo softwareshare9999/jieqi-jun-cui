@@ -5,12 +5,14 @@ on:
     paths:
       - core/**
       - engine/**
+      - .cargo/**
       - Cargo.*
       - .github/workflows/binaries.yml
   pull_request:
     paths:
       - core/**
       - engine/**
+      - .cargo/**
       - Cargo.*
       - .github/workflows/binaries.yml
   workflow_dispatch:
