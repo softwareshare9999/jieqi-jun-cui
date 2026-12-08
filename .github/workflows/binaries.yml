@@ -1,0 +1,106 @@
+name: binaries
+
+on:
+  push:
+    paths:
+      - core/**
+      - engine/**
+      - Cargo.*
+      - .github/workflows/binaries.yml
+  pull_request:
+    paths:
+      - core/**
+      - engine/**
+      - Cargo.*
+      - .github/workflows/binaries.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            extension: ""
+          - platform: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            extension: ".exe"
+          - platform: macos-aarch64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            extension: ""
+          - platform: android-aarch64
+            os: ubuntu-latest
+            target: aarch64-linux-android
+            extension: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - run: rustup update stable --no-self-update
+      - run: rustup target add ${{ matrix.target }}
+
+      - if: matrix.platform == 'android-aarch64'
+        uses: android-actions/setup-android@v3
+
+      - if: matrix.platform == 'android-aarch64'
+        name: Install Android NDK
+        shell: bash
+        run: yes | sdkmanager --install "ndk;27.2.12479018"
+
+      - if: matrix.platform == 'android-aarch64'
+        name: Configure Android linker
+        shell: bash
+        run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+
+      - name: Build engine binaries
+        run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero -p jieqi-uci
+
+      - name: Collect binaries
+        shell: bash
+        run: |
+          mkdir -p "dist/${{ matrix.platform }}"
+          for binary in jieqifish jieqizero jieqi-uci; do
+            cp "target/${{ matrix.target }}/release/${binary}${{ matrix.extension }}" "dist/${{ matrix.platform }}/"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jieqi-binaries-${{ matrix.platform }}
+          path: dist/${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 14
+
+  package:
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jieqi-binaries-*
+          path: artifacts
+          if-no-artifact-found: ignore
+
+      - name: Zip successful builds
+        shell: bash
+        run: |
+          if ! find artifacts -type f -print -quit 2>/dev/null | grep -q .; then
+            echo "No platform binaries were successfully built."
+            exit 1
+          fi
+          zip -r jieqi-binaries.zip artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jieqi-binaries
+          path: jieqi-binaries.zip
+          if-no-files-found: error
+          retention-days: 14
