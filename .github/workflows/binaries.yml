@@ -48,9 +48,6 @@ jobs:
       - run: rustup target add ${{ matrix.target }}
 
       - if: matrix.platform == 'android-aarch64'
-        uses: android-actions/setup-android@v3
-
-      - if: matrix.platform == 'android-aarch64'
         name: Install Android NDK
         shell: bash
         run: yes | sdkmanager --install "ndk;27.2.12479018"
@@ -61,13 +58,13 @@ jobs:
         run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
 
       - name: Build engine binaries
-        run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero -p jieqi-uci
+        run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero
 
       - name: Collect binaries
         shell: bash
         run: |
           mkdir -p "dist/${{ matrix.platform }}"
-          for binary in jieqifish jieqizero jieqi-uci; do
+          for binary in jieqifish jieqizero; do
             cp "target/${{ matrix.target }}/release/${binary}${{ matrix.extension }}" "dist/${{ matrix.platform }}/"
           done
 
