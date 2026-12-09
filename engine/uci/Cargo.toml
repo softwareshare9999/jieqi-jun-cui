@@ -1,0 +1,20 @@
+[package]
+name = "jieqi-uci"
+description = "A UCI front end for the Jieqi engines, for GUIs such as JieqiBox and Pengfei Chess"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "jieqi_uci"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jieqi-uci"
+path = "src/main.rs"
+
+[dependencies]
+serde_json.workspace = true

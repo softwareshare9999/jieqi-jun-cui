@@ -7,8 +7,9 @@ The Jieqi engines of jieqi.gg, and what they share.
 | [`jieqifish`](jieqifish) | `jieqifish` | Jieqifish: alpha-beta search with exact chance nodes for every reveal, and an efficiently updatable neural network (NNUE) trained by self-play alone |
 | [`jieqizero`](jieqizero) | `jieqizero` | JieqiZero: Monte Carlo tree search with exact chance nodes, guided by a transformer that values each identity a moving dark piece may have, trained by self-play from zero |
 | [`kit`](kit) | `jieqi-engine-kit` | What every engine here shares: the engine protocol (JEP) around a search, limits and clocks, games held by an arbiter, matches against other engines |
+| [`uci`](uci) | `jieqi-uci` | A UCI front end for Xiangqi GUIs such as JieqiBox and Pengfei Chess, which start an engine, send `position fen` and read `bestmove` |
 
-The GUI, the arena and the training loop know an engine only through JEP, so they run any program that speaks it.
+The GUI, the arena and the training loop know an engine only through JEP, so they run any program that speaks it. [`uci`](uci) is the other way round: a program that speaks UCI for GUIs that know nothing of JEP, with an engine of this repository behind it.
 
 ## Adding an engine
 

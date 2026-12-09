@@ -6,7 +6,7 @@ Everything for playing and analyzing Jieqi (揭棋) by computer: a standard, a r
 |---|---|---|
 | [`standard`](standard) | jieqi-standard: the rules, the glossary, the formats for positions, moves and game records, shuffles, the engine protocol (JEP), test vectors and a reference implementation | Markdown, JavaScript |
 | [`core`](core) | jieqi-core: bitboards and strictly legal move generation, positions, games, shuffles and records | Rust |
-| [`engine`](engine) | Jieqifish: alpha-beta search with exact chance nodes for every reveal and an efficiently updatable neural network; JieqiZero: Monte Carlo tree search with exact chance nodes and a transformer; the kit every engine shares (the engine protocol, limits, matches) | Rust |
+| [`engine`](engine) | Jieqifish: alpha-beta search with exact chance nodes for every reveal and an efficiently updatable neural network; JieqiZero: Monte Carlo tree search with exact chance nodes and a transformer; the kit every engine shares (the engine protocol, limits, matches); and `jieqi-uci`, a UCI front end for JieqiBox and Pengfei Chess | Rust |
 | [`train`](train) | Training the engines' networks by self-play alone, from zero, with a strength chart | Python, Rust |
 | [`gui`](gui) | Jieqi GUI: play and analyze with any engine | JavaScript |
 | [`arena`](arena) | Jieqi Arena: matches between two engines, with the arena as the arbiter | JavaScript |
@@ -31,8 +31,9 @@ standard ────┤                 │
 You need Node.js 22.12 or newer for the GUI and the arena, and Rust 1.89 or newer for the core. The standard alone needs Node.js 20 and nothing to install.
 
 ```powershell
-gui.cmd           # the GUI, in a window of its own (or: npm run gui)
-arena.cmd         # the arena (or: npm run arena)
+gui.cmd                  # the GUI, in a window of its own (or: npm run gui)
+arena.cmd                # the arena (or: npm run arena)
+cargo build --release -p jieqi-uci   # the UCI front end for JieqiBox and Pengfei Chess
 ```
 
 ```bash

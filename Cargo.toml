@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "core/crates/*", "engine/kit", "engine/jieqifish", "engine/jieqizero", "train/jieqifish/loader", "train/jieqizero/native"]
+members = ["core", "core/crates/*", "engine/kit", "engine/jieqifish", "engine/jieqizero", "engine/uci", "train/jieqifish/loader", "train/jieqizero/native"]
 resolver = "3"
 
 [workspace.package]

@@ -72,15 +72,27 @@ jobs:
       - name: Build engine binaries
         env:
           RUSTFLAGS: -C target-cpu=generic
-        run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero
+        run: cargo build --release --no-default-features --locked --target ${{ matrix.target }} -p jieqifish -p jieqizero -p jieqi-uci
 
       - name: Collect binaries
         shell: bash
         run: |
           mkdir -p "dist/${{ matrix.platform }}"
-          for binary in jieqifish jieqizero; do
+          for binary in jieqifish jieqizero jieqi-uci; do
             cp "target/${{ matrix.target }}/release/${binary}${{ matrix.extension }}" "dist/${{ matrix.platform }}/"
           done
+          cat > "dist/${{ matrix.platform }}/README.txt" <<'EOF'
+          jieqi-uci   A UCI front end for Xiangqi GUIs such as JieqiBox and Pengfei Chess.
+                      It starts jieqifish (or jieqizero) from the same folder, so keep
+                      the programs together.  Usage: jieqi-uci [--engine FILE] [--pf]
+          jieqifish   The Jieqifish engine, which speaks JEP on standard input and output,
+                      not UCI.  It loads the network jieqifish.jnn from its own folder,
+                      or the file JIEQI_NET names; without one it uses the zero network.
+          jieqizero   The JieqiZero engine, also JEP.  It loads jieqizero.jzn from its own
+                      folder, or the file JIEQI_NET names; without one it plays uniform.
+                      Built without ONNX Runtime here, so it runs on the CPU.
+          Networks are not included in this archive.
+          EOF
 
       - uses: actions/upload-artifact@v4
         with:
